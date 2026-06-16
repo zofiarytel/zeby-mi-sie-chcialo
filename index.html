@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1C1A17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Żeby mi się chciało tak jak mi się nie chce</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#1C1A17;
+  --surface:#241F19;
+  --border:#463B2E;
+  --ink:#F2EAD8;
+  --ink-dim:#A89A82;
+  --accent:#F2A900;
+  --accent-2:#E2364A;
+  --done:#8FA24D;
+  --radius:3px;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Space Grotesk', sans-serif;
+  min-height:100vh;
+  padding:32px 16px 64px;
+  display:flex;
+  justify-content:center;
+}
+.page{width:100%;max-width:620px;}
+
+/* HERO */
+.hero{text-align:center;margin-bottom:32px;}
+.stamp{
+  display:inline-block;
+  border:3px solid var(--accent);
+  outline:1px solid var(--accent);
+  outline-offset:6px;
+  padding:14px 22px;
+  transform:rotate(-2deg);
+  margin-bottom:18px;
+  max-width:100%;
+}
+.stamp h1{
+  font-family:'Anton', sans-serif;
+  font-size:clamp(20px,5.4vw,32px);
+  line-height:1.18;
+  letter-spacing:1px;
+  color:var(--accent);
+  margin:0;
+  text-transform:uppercase;
+}
+.subtitle{
+  font-size:14.5px;
+  color:var(--ink-dim);
+  font-style:italic;
+  margin:0;
+  padding:0 12px;
+}
+
+/* SCOREBOARD */
+.scoreboard{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  margin-bottom:28px;
+  overflow:hidden;
+}
+.stat{padding:16px 6px;text-align:center;border-right:1px dashed var(--border);}
+.stat:last-child{border-right:none;}
+.stat-num{
+  display:block;
+  font-family:'JetBrains Mono',monospace;
+  font-size:25px;
+  font-weight:600;
+  color:var(--accent);
+}
+.stat-label{
+  display:block;
+  margin-top:4px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+
+/* ADD FORM */
+.add-form{display:flex;gap:8px;margin-bottom:30px;}
+.task-input{
+  flex:1;
+  min-width:0;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:12px 14px;
+  color:var(--ink);
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;
+}
+.task-input::placeholder{color:var(--ink-dim);}
+.task-input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.add-btn{
+  background:var(--accent);
+  color:#241c08;
+  border:none;
+  border-radius:var(--radius);
+  padding:0 16px;
+  font-family:'Anton',sans-serif;
+  font-size:13px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.add-btn:hover{filter:brightness(1.08);}
+.add-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+
+/* EYEBROW */
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  margin:0 0 10px 2px;
+}
+
+/* TASK LIST */
+.task-list-section{margin-bottom:34px;}
+.task-list{display:flex;flex-direction:column;gap:10px;max-height:54vh;overflow-y:auto;padding-right:2px;}
+
+.task-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:4px solid var(--accent);
+  border-radius:var(--radius);
+  padding:12px 12px 12px 14px;
+}
+.task-row.is-done{border-left-color:var(--done);opacity:.72;}
+.task-label{display:flex;align-items:center;gap:12px;flex:1;min-width:0;cursor:pointer;}
+.task-checkbox{
+  appearance:none;-webkit-appearance:none;
+  width:24px;height:24px;flex-shrink:0;
+  border:2px solid var(--ink-dim);
+  border-radius:5px;
+  background:var(--bg);
+  cursor:pointer;
+  position:relative;
+  margin:0;
+}
+.task-checkbox:checked{background:var(--done);border-color:var(--done);}
+.task-checkbox:checked::after{
+  content:"✓";
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:var(--bg);
+}
+.task-main{flex:1;min-width:0;display:block;}
+.task-text{font-size:15px;word-break:break-word;}
+.task-row.is-done .task-text{text-decoration:line-through;color:var(--ink-dim);}
+.task-age{display:block;margin-top:3px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);}
+.delete-btn{
+  flex-shrink:0;
+  background:none;
+  border:1px solid var(--border);
+  color:var(--ink-dim);
+  border-radius:var(--radius);
+  width:32px;height:30px;
+  font-size:13px;
+  cursor:pointer;
+  font-family:'JetBrains Mono',monospace;
+}
+.delete-btn.confirming{border-color:var(--accent-2);color:var(--accent-2);font-size:8.5px;letter-spacing:.2px;line-height:1.1;}
+.delete-btn:focus-visible, .task-checkbox:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+.empty-state{
+  text-align:center;
+  padding:30px 16px;
+  border:1px dashed var(--border);
+  border-radius:var(--radius);
+  color:var(--ink-dim);
+  font-size:14px;
+  line-height:1.5;
+}
+.empty-state strong{display:block;color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:16px;margin-bottom:6px;}
+
+/* KICK ZONE */
+.kick-zone{text-align:center;margin-bottom:30px;}
+.kick-btn{
+  background:var(--accent-2);
+  color:var(--ink);
+  border:3px solid var(--ink);
+  border-radius:50%;
+  width:136px;height:136px;
+  font-family:'Anton',sans-serif;
+  font-size:17px;
+  letter-spacing:.5px;
+  cursor:pointer;
+  box-shadow:0 6px 0 rgba(0,0,0,.35);
+}
+.kick-btn:hover{filter:brightness(1.05);}
+.kick-btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35);}
+.kick-btn:focus-visible{outline:3px solid var(--accent);outline-offset:4px;}
+
+.receipt{
+  position:relative;
+  margin:22px auto 0;
+  max-width:380px;
+  background:var(--ink);
+  color:#2A2114;
+  text-align:left;
+  padding:22px 18px 16px;
+  border-radius:2px;
+  box-shadow:0 10px 24px rgba(0,0,0,.4);
+}
+.receipt::before{
+  content:"";
+  position:absolute;
+  top:-6px;left:0;right:0;height:12px;
+  background-image:radial-gradient(circle, var(--bg) 4px, transparent 4.5px);
+  background-size:16px 14px;
+  background-position:6px 0;
+  background-repeat:repeat-x;
+}
+.receipt-meta{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:#7a6a4a;
+  margin:0 0 8px;
+}
+.receipt-text{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:15px;
+  font-weight:600;
+  line-height:1.45;
+  margin:0;
+}
+@media (prefers-reduced-motion:no-preference){
+  .receipt.pop{animation:stampPop .38s ease-out;}
+}
+@keyframes stampPop{
+  0%{transform:scale(1.3) rotate(-6deg);opacity:0;}
+  60%{transform:scale(.97) rotate(1.5deg);opacity:1;}
+  100%{transform:scale(1) rotate(0deg);opacity:1;}
+}
+
+/* FOOTER */
+.fine-print{text-align:center;margin-top:6px;}
+.fine-print p{font-size:11.5px;color:var(--ink-dim);max-width:440px;margin:0 auto 14px;line-height:1.5;}
+.reset-btn{
+  background:none;
+  border:1px solid var(--border);
+  color:var(--ink-dim);
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  padding:8px 14px;
+  border-radius:var(--radius);
+  cursor:pointer;
+}
+.reset-btn.confirming{border-color:var(--accent-2);color:var(--accent-2);}
+.reset-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+@media (max-width:380px){
+  .stat-num{font-size:19px;}
+  .kick-btn{width:116px;height:116px;font-size:15px;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="stamp">
+      <h1>Żeby mi się chciało<br>tak jak mi się nie chce</h1>
+    </div>
+    <p class="subtitle">Silna wola nie jest tu zatrudniona. Sarkazm — owszem, na cały etat.</p>
+  </header>
+
+  <section class="scoreboard" aria-label="Statystyki">
+    <div class="stat"><span class="stat-num" id="statToday">0</span><span class="stat-label">zrobione dziś</span></div>
+    <div class="stat"><span class="stat-num" id="statStreak">0</span><span class="stat-label">seria dni</span></div>
+    <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">ogółem załatwione</span></div>
+  </section>
+
+  <form class="add-form" id="addForm">
+    <input type="text" id="taskInput" class="task-input" placeholder="Co odkładasz dzisiaj?" maxlength="140" autocomplete="off">
+    <button type="submit" class="add-btn">Wbij na listę</button>
+  </form>
+
+  <section class="task-list-section">
+    <p class="eyebrow">Rejestr zaległości</p>
+    <div class="task-list" id="taskList" aria-label="Lista zadań"></div>
+  </section>
+
+  <section class="kick-zone">
+    <p class="eyebrow">Awaryjny zastrzyk motywacji</p>
+    <button type="button" class="kick-btn" id="kickBtn">Kopnij<br>mnie</button>
+    <div class="receipt" id="kickReceipt" hidden aria-live="polite">
+      <p class="receipt-meta" id="receiptMeta"></p>
+      <p class="receipt-text" id="receiptText"></p>
+    </div>
+  </section>
+
+  <footer class="fine-print">
+    <p>Aplikacja nie odpowiada za nagłe napady motywacji, wyrzuty sumienia ani spontaniczne porządki na biurku.</p>
+    <button type="button" class="reset-btn" id="resetBtn">Wyczyść wszystko od zera</button>
+  </footer>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'zmsc-state-v1';
+const DEFAULT_STATE = () => ({
+  tasks: [],
+  stats: { streak: 0, lastCompletionDate: null, totalCompleted: 0, kicksGiven: 0 }
+});
+
+const KICKS = [
+  "Kanapa nie zniknie. Zadanie może.",
+  "Twoje 'zaraz' trwa już od czwartku.",
+  "Jeszcze pięć minut przewijania i ten dzień sam się przewinie do końca.",
+  "Odkładanie też wymaga energii. Szkoda, że nie liczy się do CV.",
+  "Twoja lista zadań i Ty — znajomi, którzy się już nie widują.",
+  "Gdyby unikanie obowiązków było sportem, miałbyś już złoto.",
+  "Wstań. Nie pytaj czemu. Po prostu wstań.",
+  "To zadanie czeka cierpliwiej niż ktokolwiek w Twoim życiu.",
+  "Za 10 minut będzie 'później'. Za godzinę będzie 'jutro'. Wiesz, jak to się kończy.",
+  "Jesteś bardziej produktywny w wymyślaniu wymówek niż w robieniu rzeczy. Szacunek, ale nie.",
+  "Mózg mówi 'zrób to'. Ty otwierasz siedemnastą kartę z memami.",
+  "Pościel nie jest Twoim sojusznikiem w tej walce.",
+  "Ten kubek po kawie się sam nie umyje. Czeka na Ciebie, uparcie.",
+  "Powiedz prawdę: to nie 'brak czasu', to brak chęci w przebraniu.",
+  "Każda minuta zwlekania to inwestycja w jutrzejszy stres. Świetna strategia."
+];
+
+const COMPLETION_LINES = [
+  "O. Stało się. Zanotowane w aktach.",
+  "Brawo, jedno zadanie mniej kłuje w oczy.",
+  "Nie spodziewałem się, ale dobra robota.",
+  "Cud się zdarzył. Przynajmniej raz.",
+  "Widzisz? Wcale nie umarłeś, jak coś zrobiłeś.",
+  "Zapiszmy to w kronikach: dziś działałeś jak człowiek.",
+  "Krok bliżej do bycia osobą, a nie wiecznym projektem w budowie."
+];
+
+let state = DEFAULT_STATE();
+const pendingDeletes = {};
+let resetConfirming = false;
+let resetTimeout = null;
+let lastKickIdx = -1;
+
+function getDateStr(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+function tsToDateStr(ts) { return new Date(ts).toISOString().slice(0, 10); }
+function ageDays(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 86400000)); }
+function ageTier(days) {
+  if (days <= 0) return "Świeżynka. Jeszcze ma szansę.";
+  if (days === 1) return "Doba minęła. Zaczyna się robić nieswojo.";
+  if (days <= 3) return "To już nie zwłoka, to relacja.";
+  if (days <= 6) return "Zadanie przyzwyczaja się do życia na liście. Na stałe.";
+  if (days <= 13) return "Tydzień plus. Może wydać własny dokument tożsamości.";
+  return "To już nie zadanie. To zabytek kultury.";
+}
+function relativeDoneLabel(ts) {
+  const d = tsToDateStr(ts);
+  if (d === getDateStr(0)) return "dziś";
+  if (d === getDateStr(-1)) return "wczoraj";
+  const dt = new Date(ts);
+  return String(dt.getDate()).padStart(2, "0") + "." + String(dt.getMonth() + 1).padStart(2, "0");
+}
+function pickKick() {
+  let idx;
+  do { idx = Math.floor(Math.random() * KICKS.length); } while (idx === lastKickIdx && KICKS.length > 1);
+  lastKickIdx = idx;
+  return KICKS[idx];
+}
+function pickCompletion() { return COMPLETION_LINES[Math.floor(Math.random() * COMPLETION_LINES.length)]; }
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function loadState() {
+  try {
+    let raw = null;
+    if (window.storage && typeof window.storage.get === "function") {
+      const res = await window.storage.get(STORAGE_KEY, false);
+      raw = res ? res.value : null;
+    } else {
+      raw = localStorage.getItem(STORAGE_KEY);
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = {
+        ...DEFAULT_STATE(),
+        ...parsed,
+        stats: { ...DEFAULT_STATE().stats, ...(parsed.stats || {}) }
+      };
+    }
+  } catch (e) {
+    state = DEFAULT_STATE();
+  }
+}
+async function saveState() {
+  try {
+    if (window.storage && typeof window.storage.set === "function") {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch (e) {
+    console.error("Nie udało się zapisać stanu", e);
+  }
+}
+
+function renderStats() {
+  const today = getDateStr(0);
+  const yesterday = getDateStr(-1);
+  const doneToday = state.tasks.filter(t => t.done && t.completedAt && tsToDateStr(t.completedAt) === today).length;
+  const effStreak = (state.stats.lastCompletionDate === today || state.stats.lastCompletionDate === yesterday) ? state.stats.streak : 0;
+  document.getElementById("statToday").textContent = doneToday;
+  document.getElementById("statStreak").textContent = effStreak;
+  document.getElementById("statTotal").textContent = state.stats.totalCompleted;
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  if (state.tasks.length === 0) {
+    list.innerHTML = '<div class="empty-state"><strong>Pusto. Podejrzanie pusto.</strong>Albo załatwiłeś wszystko, albo nic tu nie wpisałeś. Obie wersje brzmią nieprawdopodobnie.</div>';
+    return;
+  }
+  const sorted = [...state.tasks].sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return a.createdAt - b.createdAt;
+  });
+  list.innerHTML = "";
+  sorted.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "task-row" + (t.done ? " is-done" : "");
+    const confirming = !!pendingDeletes[t.id];
+    const days = ageDays(t.createdAt);
+    const ageLabel = t.done
+      ? "✓ załatwione (" + relativeDoneLabel(t.completedAt) + ")"
+      : days + " " + (days === 1 ? "dzień" : "dni") + " — " + ageTier(days);
+    row.innerHTML =
+      '<label class="task-label">' +
+        '<input type="checkbox" class="task-checkbox" ' + (t.done ? "checked" : "") + ' aria-label="Oznacz jako zrobione: ' + escapeHtml(t.text) + '">' +
+        '<span class="task-main">' +
+          '<span class="task-text">' + escapeHtml(t.text) + '</span>' +
+          '<span class="task-age">' + ageLabel + '</span>' +
+        '</span>' +
+      '</label>' +
+      '<button type="button" class="delete-btn' + (confirming ? " confirming" : "") + '" aria-label="Usuń zadanie">' + (confirming ? "pewnie?" : "✕") + '</button>';
+    row.querySelector(".task-checkbox").addEventListener("change", () => toggleTask(t.id));
+    row.querySelector(".delete-btn").addEventListener("click", () => handleDelete(t.id));
+    list.appendChild(row);
+  });
+}
+
+async function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) {
+    t.completedAt = Date.now();
+    const today = getDateStr(0), yesterday = getDateStr(-1);
+    if (state.stats.lastCompletionDate === today) {
+      // już liczone dzisiaj
+    } else if (state.stats.lastCompletionDate === yesterday) {
+      state.stats.streak += 1;
+      state.stats.lastCompletionDate = today;
+    } else {
+      state.stats.streak = 1;
+      state.stats.lastCompletionDate = today;
+    }
+    state.stats.totalCompleted += 1;
+    showReceipt(pickCompletion(), "Komentarz do sprawy");
+  } else {
+    t.completedAt = null;
+  }
+  await saveState();
+  renderStats();
+  renderTasks();
+}
+
+function handleDelete(id) {
+  if (pendingDeletes[id]) {
+    clearTimeout(pendingDeletes[id]);
+    delete pendingDeletes[id];
+    deleteTask(id);
+    return;
+  }
+  pendingDeletes[id] = setTimeout(() => { delete pendingDeletes[id]; renderTasks(); }, 2500);
+  renderTasks();
+}
+
+async function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  await saveState();
+  renderStats();
+  renderTasks();
+}
+
+function showReceipt(text, label) {
+  const receipt = document.getElementById("kickReceipt");
+  document.getElementById("receiptMeta").textContent = label;
+  document.getElementById("receiptText").textContent = text;
+  receipt.hidden = false;
+  receipt.classList.remove("pop");
+  void receipt.offsetWidth;
+  receipt.classList.add("pop");
+}
+
+document.getElementById("kickBtn").addEventListener("click", async () => {
+  state.stats.kicksGiven += 1;
+  await saveState();
+  showReceipt(pickKick(), "Kopnięcie nr " + state.stats.kicksGiven);
+});
+
+document.getElementById("addForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = document.getElementById("taskInput");
+  const text = input.value.trim();
+  if (!text) return;
+  state.tasks.push({
+    id: "t" + Date.now() + Math.random().toString(16).slice(2),
+    text,
+    done: false,
+    createdAt: Date.now(),
+    completedAt: null
+  });
+  input.value = "";
+  await saveState();
+  renderTasks();
+  renderStats();
+  input.focus();
+});
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("resetBtn");
+  if (resetConfirming) {
+    clearTimeout(resetTimeout);
+    resetConfirming = false;
+    state = DEFAULT_STATE();
+    await saveState();
+    renderTasks();
+    renderStats();
+    btn.textContent = "Wyczyść wszystko od zera";
+    btn.classList.remove("confirming");
+    return;
+  }
+  resetConfirming = true;
+  btn.textContent = "Kliknij jeszcze raz. Na pewno na pewno?";
+  btn.classList.add("confirming");
+  resetTimeout = setTimeout(() => {
+    resetConfirming = false;
+    btn.textContent = "Wyczyść wszystko od zera";
+    btn.classList.remove("confirming");
+  }, 3000);
+});
+
+(async function init() {
+  await loadState();
+  renderStats();
+  renderTasks();
+})();
+</script>
+</body>
+</html>
